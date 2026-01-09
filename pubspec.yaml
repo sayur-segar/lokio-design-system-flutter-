@@ -5,8 +5,8 @@ homepage: https://github.com/lokio/flutter-design-system-lokio
 repository: https://github.com/lokio/flutter-design-system-lokio
 
 environment:
-  sdk: '>=3.0.0 <4.0.0'
-  flutter: '>=3.10.0'
+  sdk: '>=3.1.0 <4.0.0'
+  flutter: '>=3.16.0 <4.0.0'
 
 dependencies:
   flutter:

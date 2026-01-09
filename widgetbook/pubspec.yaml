@@ -1,0 +1,25 @@
+name: lokio_design_system_widgetbook
+description: Widgetbook for Lokio Design System - Interactive component showcase
+publish_to: 'none'
+
+version: 0.1.0+1
+
+environment:
+  sdk: '>=3.1.0 <4.0.0'
+  flutter: '>=3.16.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  lokio_design_system:
+    path: ../
+  widgetbook: ^3.2.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+

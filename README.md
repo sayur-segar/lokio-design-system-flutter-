@@ -1,31 +1,33 @@
 # Lokio Design System
 
-A comprehensive Flutter design system package with reusable UI components for Lokio applications.
+A beautiful, modern Flutter design system package with ready-to-use UI components. Built with Material 3 principles and fully customizable through design tokens.
 
-## Features
+## ✨ Features
 
-- 🎨 Beautiful, customizable UI components
-- 📱 Responsive and accessible
-- 🎯 Built with Flutter Material Design principles
-- 🔧 Easy to integrate and extend
-- 📦 Ready for pub.dev publishing
+- 🎨 **Modern Components** - Beautiful, production-ready UI components
+- 🎯 **5 Button Variants** - Primary, Secondary, Outline, Text, and Icon buttons
+- 📏 **5 Button Sizes** - From tiny to giant, perfect for any use case
+- 🎨 **Design Tokens** - Easy color customization with theme system
+- 📱 **Responsive** - Works beautifully on all screen sizes
+- ♿ **Accessible** - Built with accessibility in mind
+- 🔧 **Simple API** - Easy to use and integrate
 
-## Installation
+## 📦 Installation
 
-Add this package to your `pubspec.yaml`:
+Add this to your package's `pubspec.yaml` file:
 
 ```yaml
 dependencies:
   lokio_design_system: ^0.1.0
 ```
 
-Then run:
+Then install it:
 
 ```bash
 flutter pub get
 ```
 
-## Usage
+## 🚀 Quick Start
 
 Import the package:
 
@@ -33,146 +35,173 @@ Import the package:
 import 'package:lokio_design_system/lokio_design_system.dart';
 ```
 
-## Button Widget
-
-### Basic Usage
+Use a button:
 
 ```dart
 LokioButton(
   onPressed: () {
-    // Handle button press
+    print('Button pressed!');
   },
   child: Text('Click me'),
 )
 ```
 
-### Variants
+That's it! 🎉
 
-The button supports four variants:
+## 🎯 Button Component
 
-- **Primary** - Main call-to-action button
-- **Secondary** - Secondary actions
-- **Outlined** - Outlined style button
-- **Text** - Minimal text button
+### Basic Button
+
+The simplest way to create a button:
 
 ```dart
-// Primary button
 LokioButton(
-  onPressed: () {},
-  variant: ButtonVariant.primary,
-  child: Text('Primary'),
-)
-
-// Secondary button
-LokioButton(
-  onPressed: () {},
-  variant: ButtonVariant.secondary,
-  child: Text('Secondary'),
-)
-
-// Outlined button
-LokioButton(
-  onPressed: () {},
-  variant: ButtonVariant.outlined,
-  child: Text('Outlined'),
-)
-
-// Text button
-LokioButton(
-  onPressed: () {},
-  variant: ButtonVariant.text,
-  child: Text('Text'),
+  onPressed: () {
+    // Your action here
+  },
+  child: Text('Button'),
 )
 ```
 
-### Factory Constructors
+### Button Variants
 
-For convenience, you can use factory constructors:
+Choose from five button styles:
+
+#### Primary Button
+Perfect for main actions like "Submit", "Save", or "Continue".
 
 ```dart
 LokioButton.primary(
   onPressed: () {},
-  child: Text('Primary'),
-)
-
-LokioButton.secondary(
-  onPressed: () {},
-  child: Text('Secondary'),
-)
-
-LokioButton.outlined(
-  onPressed: () {},
-  child: Text('Outlined'),
-)
-
-LokioButton.text(
-  onPressed: () {},
-  child: Text('Text'),
+  child: Text('Primary Button'),
 )
 ```
 
-### Sizes
-
-Buttons come in three sizes:
-
-- **Small** - 32px height
-- **Medium** - 40px height (default)
-- **Large** - 48px height
+#### Secondary Button
+Great for secondary actions or less important buttons.
 
 ```dart
+LokioButton.secondary(
+  onPressed: () {},
+  child: Text('Secondary Button'),
+)
+```
+
+#### Outline Button
+Use when you want a button with a border but no background fill.
+
+```dart
+LokioButton.outline(
+  onPressed: () {},
+  child: Text('Outline Button'),
+)
+```
+
+#### Text Button
+Minimal style for subtle actions like "Cancel" or "Skip".
+
+```dart
+LokioButton.text(
+  onPressed: () {},
+  child: Text('Text Button'),
+)
+```
+
+#### Icon Button
+Perfect for icon-only buttons like favorite, share, or menu buttons.
+
+```dart
+LokioButton.icon(
+  onPressed: () {},
+  icon: Icon(Icons.favorite),
+)
+```
+
+### Button Sizes
+
+Buttons come in five sizes to fit your design needs:
+
+```dart
+// Tiny - 24px (compact spaces)
+LokioButton(
+  onPressed: () {},
+  size: ButtonSize.tiny,
+  child: Text('Tiny'),
+)
+
+// Small - 32px
 LokioButton(
   onPressed: () {},
   size: ButtonSize.small,
   child: Text('Small'),
 )
 
+// Medium - 40px (default)
 LokioButton(
   onPressed: () {},
-  size: ButtonSize.medium, // default
+  size: ButtonSize.medium, // or omit for default
   child: Text('Medium'),
 )
 
+// Large - 48px
 LokioButton(
   onPressed: () {},
   size: ButtonSize.large,
   child: Text('Large'),
 )
+
+// Giant - 56px (maximum visibility)
+LokioButton(
+  onPressed: () {},
+  size: ButtonSize.giant,
+  child: Text('Giant'),
+)
 ```
 
-### States
+### Button States
 
 #### Disabled State
 
+Simply pass `null` to `onPressed` to disable the button:
+
 ```dart
 LokioButton(
-  onPressed: null, // null makes button disabled
-  child: Text('Disabled'),
+  onPressed: null, // Button is disabled
+  child: Text('Disabled Button'),
 )
 ```
 
 #### Loading State
 
+Show a loading spinner while processing an action. The button automatically becomes disabled during loading, and the spinner appears in the leading position.
+
 ```dart
 LokioButton(
-  onPressed: () {},
-  isLoading: true,
-  child: Text('Loading...'),
+  onPressed: () async {
+    setState(() => isLoading = true);
+    await doSomething();
+    setState(() => isLoading = false);
+  },
+  isLoading: isLoading,
+  child: Text('Save'),
 )
 ```
 
-### Icons
+**Note:** When `isLoading` is `true`, the button is automatically disabled and a loading spinner replaces the leading icon (if any).
 
-Add icons to your buttons:
+### Buttons with Icons
+
+Add icons to enhance your buttons:
 
 ```dart
-// Leading icon
+// Leading icon (before text)
 LokioButton(
   onPressed: () {},
   leadingIcon: Icon(Icons.add),
-  child: Text('Add'),
+  child: Text('Add Item'),
 )
 
-// Trailing icon
+// Trailing icon (after text)
 LokioButton(
   onPressed: () {},
   trailingIcon: Icon(Icons.arrow_forward),
@@ -186,75 +215,292 @@ LokioButton(
   trailingIcon: Icon(Icons.arrow_downward),
   child: Text('Download'),
 )
-
-// Icon only
-LokioButton(
-  onPressed: () {},
-  leadingIcon: Icon(Icons.favorite),
-)
 ```
 
-### Expanded Button
+### Full-Width Buttons
 
-Make button fill available width:
+Make buttons fill the entire width (great for forms):
 
 ```dart
 LokioButton(
   onPressed: () {},
   isExpanded: true,
-  child: Text('Full Width'),
+  child: Text('Full Width Button'),
 )
 ```
 
-### Customization
+## 🎨 Customizing Colors (Design Tokens)
 
-Customize colors, borders, and more:
+### Using Default Colors
+
+By default, buttons use beautiful blue colors that match Material 3 design principles. No configuration needed!
 
 ```dart
+LokioButton.primary(
+  onPressed: () {},
+  child: Text('Uses default theme'),
+)
+```
+
+### Custom Colors
+
+Want to match your brand colors? Easy! Create a custom theme:
+
+```dart
+import 'package:lokio_design_system/config/lokio_theme.dart';
+
+// Option 1: Create custom theme with specific colors
+final myTheme = LokioTheme.custom(
+  primaryBackground: Colors.purple,
+  primaryForeground: Colors.white,
+  secondaryBackground: Colors.pink,
+  secondaryForeground: Colors.white,
+);
+
+// Use it in your buttons
 LokioButton(
   onPressed: () {},
   variant: ButtonVariant.primary,
-  backgroundColor: Colors.purple,
-  foregroundColor: Colors.white,
-  borderRadius: 12.0,
-  minWidth: 200,
-  child: Text('Custom'),
+  theme: myTheme,
+  child: Text('Custom Color'),
 )
 ```
 
-For outlined buttons:
+### Generate Theme from Material 3 ColorScheme
+
+If you're using Material 3 theming, generate the Lokio theme from your ColorScheme:
 
 ```dart
+final theme = LokioTheme.fromColorScheme(
+  ColorScheme.fromSeed(seedColor: Colors.green),
+);
+
 LokioButton(
   onPressed: () {},
-  variant: ButtonVariant.outlined,
-  borderColor: Colors.purple,
-  borderWidth: 2.0,
-  child: Text('Custom Border'),
+  variant: ButtonVariant.primary,
+  theme: theme,
+  child: Text('Matches Material 3'),
 )
 ```
 
-## Example
+### What Colors Can You Customize?
 
-See the [example](example/) directory for a complete demonstration of all button features.
+The `LokioTheme` class lets you customize:
 
-Run the example:
+- **Primary buttons** - Background and text colors
+- **Secondary buttons** - Background and text colors
+- **Outline buttons** - Border and text colors
+- **Text buttons** - Text color
+- **Icon buttons** - Background and icon colors
+- **Disabled state** - All disabled button colors
+- **Loading state** - Loading spinner color
+
+See the full API in the [documentation](#).
+
+## 📖 Complete Examples
+
+### Form with Submit Button
+
+```dart
+Column(
+  children: [
+    TextField(
+      decoration: InputDecoration(labelText: 'Email'),
+    ),
+    SizedBox(height: 16),
+    LokioButton.primary(
+      onPressed: () {
+        // Submit form
+      },
+      isExpanded: true,
+      child: Text('Submit'),
+    ),
+  ],
+)
+```
+
+### Action Row with Multiple Buttons
+
+```dart
+Row(
+  children: [
+    Expanded(
+      child: LokioButton.outline(
+        onPressed: () {
+          // Cancel action
+        },
+        child: Text('Cancel'),
+      ),
+    ),
+    SizedBox(width: 12),
+    Expanded(
+      child: LokioButton.primary(
+        onPressed: () {
+          // Save action
+        },
+        child: Text('Save'),
+      ),
+    ),
+  ],
+)
+```
+
+### Loading Button Example
+
+```dart
+class MyForm extends StatefulWidget {
+  @override
+  State<MyForm> createState() => _MyFormState();
+}
+
+class _MyFormState extends State<MyForm> {
+  bool _isSaving = false;
+
+  Future<void> _saveData() async {
+    setState(() => _isSaving = true);
+    try {
+      await saveToServer();
+      showSnackBar('Saved successfully!');
+    } finally {
+      setState(() => _isSaving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LokioButton.primary(
+      onPressed: _isSaving ? null : _saveData,
+      isLoading: _isSaving,
+      leadingIcon: Icon(Icons.save),
+      child: Text('Save'),
+    );
+  }
+}
+```
+
+### Icon Button in AppBar
+
+```dart
+AppBar(
+  title: Text('My App'),
+  actions: [
+    LokioButton.icon(
+      onPressed: () {
+        // Share action
+      },
+      icon: Icon(Icons.share),
+    ),
+    LokioButton.icon(
+      onPressed: () {
+        // Favorite action
+      },
+      icon: Icon(Icons.favorite),
+    ),
+  ],
+)
+```
+
+## 🎨 Design Tokens API Reference
+
+### Creating a Theme
+
+```dart
+// Default theme (blue colors)
+final defaultTheme = LokioTheme.defaultTheme();
+
+// Custom theme
+final customTheme = LokioTheme.custom(
+  primaryBackground: Color(0xFF6366F1),
+  primaryForeground: Colors.white,
+  // ... more colors
+);
+
+// From Material 3 ColorScheme
+final materialTheme = LokioTheme.fromColorScheme(yourColorScheme);
+
+// Modify existing theme
+final modifiedTheme = defaultTheme.copyWith(
+  primaryBackground: Colors.purple,
+);
+```
+
+### Available Theme Properties
+
+- `primaryBackground`, `primaryForeground`
+- `secondaryBackground`, `secondaryForeground`
+- `outlineBorder`, `outlineForeground`
+- `textForeground`
+- `iconBackground`, `iconForeground`
+- `disabledBackground`, `disabledForeground`, `disabledBorder`, `disabledText`
+- `loadingColor`
+- `defaultBorderRadius`
+
+## 📱 Example App
+
+Try the complete example app to see all features in action:
 
 ```bash
-cd example
+git clone https://github.com/lokio/flutter-design-system-lokio.git
+cd flutter-design-system-lokio/example
 flutter run
 ```
 
-## Requirements
+## 📚 Widgetbook (Component Showcase)
 
-- Flutter SDK >=3.10.0
-- Dart SDK >=3.0.0
+Want to see all components interactively? Check out our Widgetbook:
 
-## Contributing
+```bash
+cd widgetbook
+flutter run -d chrome
+```
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+This opens an interactive component library where you can see all button variants, sizes, and states.
 
-## License
+## 🔗 API Reference
+
+### LokioButton
+
+The main button widget with the following properties:
+
+- `onPressed` (required) - Callback when button is pressed. Set to `null` to disable.
+- `variant` - Button style: `primary`, `secondary`, `outline`, `text`, or `icon`
+- `size` - Button size: `tiny`, `small`, `medium`, `large`, or `giant`
+- `child` - Text or widget to display in button
+- `leadingIcon` - Icon to show before text
+- `trailingIcon` - Icon to show after text
+- `isLoading` - Show loading spinner (disables button automatically)
+- `isExpanded` - Make button fill available width
+- `theme` - Custom `LokioTheme` instance (optional)
+
+### Factory Constructors
+
+Quick constructors for each variant:
+
+- `LokioButton.primary(...)` - Primary button
+- `LokioButton.secondary(...)` - Secondary button
+- `LokioButton.outline(...)` - Outline button
+- `LokioButton.text(...)` - Text button
+- `LokioButton.icon(...)` - Icon button
+
+## 📋 Requirements
+
+- Flutter SDK: `>=3.16.0`
+- Dart SDK: `>=3.1.0`
+
+## 🤝 Contributing
+
+We welcome contributions! Please feel free to submit a Pull Request.
+
+## 📄 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
+## 💬 Support
+
+- 📧 Email: [your-email@example.com]
+- 🐛 Issues: [GitHub Issues](https://github.com/lokio/flutter-design-system-lokio/issues)
+- 📖 Documentation: [Full Docs](https://github.com/lokio/flutter-design-system-lokio)
+
+---
+
+Made with ❤️ by the Lokio team

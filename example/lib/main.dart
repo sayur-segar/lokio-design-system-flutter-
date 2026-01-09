@@ -48,7 +48,9 @@ class _ButtonShowcasePageState extends State<ButtonShowcasePage> {
               children: [
                 _buildVariantSection('Primary', ButtonVariant.primary),
                 _buildVariantSection('Secondary', ButtonVariant.secondary),
-                _buildVariantSection('Outlined', ButtonVariant.outlined),
+                _buildVariantSection('Outline', ButtonVariant.outline),
+                _buildVariantSection('Text', ButtonVariant.text),
+                _buildVariantSection('Icon', ButtonVariant.icon, showIcon: true),
                 _buildVariantSection('Text', ButtonVariant.text),
               ],
             ),
@@ -56,9 +58,7 @@ class _ButtonShowcasePageState extends State<ButtonShowcasePage> {
             _buildSection(
               title: 'Button Sizes',
               children: [
-                _buildSizeSection('Small', ButtonSize.small),
-                _buildSizeSection('Medium', ButtonSize.medium),
-                _buildSizeSection('Large', ButtonSize.large),
+                _buildAllSizes(),
               ],
             ),
             const SizedBox(height: 32),
@@ -108,7 +108,7 @@ class _ButtonShowcasePageState extends State<ButtonShowcasePage> {
     );
   }
 
-  Widget _buildVariantSection(String label, ButtonVariant variant) {
+  Widget _buildVariantSection(String label, ButtonVariant variant, {bool showIcon = false}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Column(
@@ -116,11 +116,16 @@ class _ButtonShowcasePageState extends State<ButtonShowcasePage> {
         children: [
           Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
-          LokioButton(
-            onPressed: () => _showSnackBar('$label button pressed'),
-            variant: variant,
-            child: Text(label),
-          ),
+          showIcon
+              ? LokioButton.icon(
+                  onPressed: () => _showSnackBar('$label button pressed'),
+                  icon: const Icon(Icons.favorite),
+                )
+              : LokioButton(
+                  onPressed: () => _showSnackBar('$label button pressed'),
+                  variant: variant,
+                  child: Text(label),
+                ),
         ],
       ),
     );
@@ -142,6 +147,19 @@ class _ButtonShowcasePageState extends State<ButtonShowcasePage> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildAllSizes() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSizeSection('Tiny', ButtonSize.tiny),
+        _buildSizeSection('Small', ButtonSize.small),
+        _buildSizeSection('Medium', ButtonSize.medium),
+        _buildSizeSection('Large', ButtonSize.large),
+        _buildSizeSection('Giant', ButtonSize.giant),
+      ],
     );
   }
 
@@ -172,6 +190,16 @@ class _ButtonShowcasePageState extends State<ButtonShowcasePage> {
           variant: ButtonVariant.primary,
           isLoading: _isLoading,
           child: const Text('Loading Button'),
+        ),
+        const SizedBox(height: 16),
+        const Text('Loading with Leading Icon', style: TextStyle(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 8),
+        LokioButton(
+          onPressed: () {},
+          variant: ButtonVariant.primary,
+          isLoading: true,
+          leadingIcon: const Icon(Icons.save),
+          child: const Text('Save'),
         ),
         const SizedBox(height: 8),
         ElevatedButton(
@@ -212,7 +240,7 @@ class _ButtonShowcasePageState extends State<ButtonShowcasePage> {
         const SizedBox(height: 8),
         LokioButton(
           onPressed: () => _showSnackBar('Button with both icons pressed'),
-          variant: ButtonVariant.outlined,
+          variant: ButtonVariant.outline,
           leadingIcon: const Icon(Icons.download),
           trailingIcon: const Icon(Icons.arrow_downward),
           child: const Text('Download'),
@@ -247,11 +275,11 @@ class _ButtonShowcasePageState extends State<ButtonShowcasePage> {
           child: const Text('Secondary Button'),
         ),
         const SizedBox(height: 16),
-        const Text('Factory: Outlined', style: TextStyle(fontWeight: FontWeight.w600)),
+        const Text('Factory: Outline', style: TextStyle(fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
-        LokioButton.outlined(
-          onPressed: () => _showSnackBar('Outlined factory button pressed'),
-          child: const Text('Outlined Button'),
+        LokioButton.outline(
+          onPressed: () => _showSnackBar('Outline factory button pressed'),
+          child: const Text('Outline Button'),
         ),
         const SizedBox(height: 16),
         const Text('Factory: Text', style: TextStyle(fontWeight: FontWeight.w600)),
@@ -259,6 +287,13 @@ class _ButtonShowcasePageState extends State<ButtonShowcasePage> {
         LokioButton.text(
           onPressed: () => _showSnackBar('Text factory button pressed'),
           child: const Text('Text Button'),
+        ),
+        const SizedBox(height: 16),
+        const Text('Factory: Icon', style: TextStyle(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 8),
+        LokioButton.icon(
+          onPressed: () => _showSnackBar('Icon factory button pressed'),
+          icon: const Icon(Icons.favorite),
         ),
         const SizedBox(height: 16),
         const Text('Expanded Button', style: TextStyle(fontWeight: FontWeight.w600)),

@@ -83,7 +83,7 @@
       "name": "lokio_design_system",
       "rootUri": "../../",
       "packageUri": "lib/",
-      "languageVersion": "3.0"
+      "languageVersion": "3.1"
     },
     {
       "name": "matcher",

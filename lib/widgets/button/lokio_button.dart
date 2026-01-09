@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:lokio_design_system/config/lokio_theme.dart';
 import 'button_types.dart';
 
 /// A customizable button widget with multiple variants, sizes, and states.
 ///
-/// Supports primary, secondary, outlined, and text variants with small,
-/// medium, and large sizes. Includes loading state and icon support.
+/// Supports primary, secondary, outline, text, and icon variants with tiny,
+/// small, medium, large, and giant sizes. Includes loading state and icon support.
 ///
 /// Example:
 /// ```dart
@@ -28,35 +29,21 @@ class LokioButton extends StatelessWidget {
   /// Child widget (typically Text)
   final Widget? child;
 
-  /// Leading icon (displayed before child)
+  /// Leading icon (displayed before child, or replaced by loading spinner)
   final Widget? leadingIcon;
 
   /// Trailing icon (displayed after child)
   final Widget? trailingIcon;
 
   /// Whether button is in loading state
+  /// When true, button is disabled and loading spinner appears in leading position
   final bool isLoading;
-
-  /// Custom background color (only for primary and secondary)
-  final Color? backgroundColor;
-
-  /// Custom foreground color (text and icon color)
-  final Color? foregroundColor;
-
-  /// Custom border color (only for outlined variant)
-  final Color? borderColor;
-
-  /// Custom border width (only for outlined variant)
-  final double? borderWidth;
-
-  /// Custom border radius
-  final double? borderRadius;
-
-  /// Minimum width of the button
-  final double? minWidth;
 
   /// Whether to expand button to fill available width
   final bool isExpanded;
+
+  /// Optional custom theme. If not provided, uses default theme.
+  final LokioTheme? theme;
 
   const LokioButton({
     super.key,
@@ -67,16 +54,13 @@ class LokioButton extends StatelessWidget {
     this.leadingIcon,
     this.trailingIcon,
     this.isLoading = false,
-    this.backgroundColor,
-    this.foregroundColor,
-    this.borderColor,
-    this.borderWidth,
-    this.borderRadius,
-    this.minWidth,
     this.isExpanded = false,
+    this.theme,
   }) : assert(
-          child != null || leadingIcon != null || trailingIcon != null,
-          'Child, leadingIcon, or trailingIcon must be provided',
+          variant == ButtonVariant.icon
+              ? (leadingIcon != null || trailingIcon != null)
+              : (child != null || leadingIcon != null || trailingIcon != null),
+          'For icon variant, provide leadingIcon or trailingIcon. For other variants, provide child, leadingIcon, or trailingIcon.',
         );
 
   /// Create a primary button with default styling
@@ -88,6 +72,7 @@ class LokioButton extends StatelessWidget {
     Widget? trailingIcon,
     bool isLoading = false,
     bool isExpanded = false,
+    LokioTheme? theme,
   }) {
     return LokioButton(
       onPressed: onPressed,
@@ -98,6 +83,7 @@ class LokioButton extends StatelessWidget {
       trailingIcon: trailingIcon,
       isLoading: isLoading,
       isExpanded: isExpanded,
+      theme: theme,
     );
   }
 
@@ -110,6 +96,7 @@ class LokioButton extends StatelessWidget {
     Widget? trailingIcon,
     bool isLoading = false,
     bool isExpanded = false,
+    LokioTheme? theme,
   }) {
     return LokioButton(
       onPressed: onPressed,
@@ -120,11 +107,12 @@ class LokioButton extends StatelessWidget {
       trailingIcon: trailingIcon,
       isLoading: isLoading,
       isExpanded: isExpanded,
+      theme: theme,
     );
   }
 
-  /// Create an outlined button with default styling
-  factory LokioButton.outlined({
+  /// Create an outline button with default styling
+  factory LokioButton.outline({
     required VoidCallback? onPressed,
     ButtonSize size = ButtonSize.medium,
     Widget? child,
@@ -132,16 +120,18 @@ class LokioButton extends StatelessWidget {
     Widget? trailingIcon,
     bool isLoading = false,
     bool isExpanded = false,
+    LokioTheme? theme,
   }) {
     return LokioButton(
       onPressed: onPressed,
-      variant: ButtonVariant.outlined,
+      variant: ButtonVariant.outline,
       size: size,
       child: child,
       leadingIcon: leadingIcon,
       trailingIcon: trailingIcon,
       isLoading: isLoading,
       isExpanded: isExpanded,
+      theme: theme,
     );
   }
 
@@ -154,6 +144,7 @@ class LokioButton extends StatelessWidget {
     Widget? trailingIcon,
     bool isLoading = false,
     bool isExpanded = false,
+    LokioTheme? theme,
   }) {
     return LokioButton(
       onPressed: onPressed,
@@ -164,45 +155,68 @@ class LokioButton extends StatelessWidget {
       trailingIcon: trailingIcon,
       isLoading: isLoading,
       isExpanded: isExpanded,
+      theme: theme,
+    );
+  }
+
+  /// Create an icon button with default styling
+  factory LokioButton.icon({
+    required VoidCallback? onPressed,
+    required Widget icon,
+    ButtonSize size = ButtonSize.medium,
+    bool isLoading = false,
+    bool isExpanded = false,
+    LokioTheme? theme,
+    bool leading = true,
+  }) {
+    return LokioButton(
+      onPressed: onPressed,
+      variant: ButtonVariant.icon,
+      size: size,
+      leadingIcon: leading ? icon : null,
+      trailingIcon: leading ? null : icon,
+      isLoading: isLoading,
+      isExpanded: isExpanded,
+      theme: theme,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDisabled = onPressed == null || isLoading;
+    final lokioTheme = theme ?? LokioTheme.defaultTheme();
+    
+    // If loading, disable button
+    final effectiveOnPressed = (isLoading || onPressed == null) ? null : onPressed;
+    final isDisabled = effectiveOnPressed == null;
 
-    // Get colors based on variant
-    final bgColor = _getBackgroundColor(theme, isDisabled);
-    final fgColor = _getForegroundColor(theme, isDisabled);
-    final borderColor = _getBorderColor(theme, isDisabled);
+    // Get colors based on variant and state
+    final colors = _getColors(lokioTheme, isDisabled);
 
     // Get dimensions
-    final height = ButtonConfig.getHeight(size);
+    final buttonHeight = ButtonConfig.getHeight(size);
     final horizontalPadding = ButtonConfig.getHorizontalPadding(size);
-    final borderRadius = this.borderRadius ?? ButtonConfig.getBorderRadius(size);
+    final borderRadius = ButtonConfig.getBorderRadius(size);
     final iconSize = ButtonConfig.getIconSize(size);
     final fontSize = ButtonConfig.getFontSize(size);
 
     // Build button content
     Widget buttonContent = _buildButtonContent(
-      fgColor: fgColor,
+      lokioTheme: lokioTheme,
+      colors: colors,
       iconSize: iconSize,
       fontSize: fontSize,
-      theme: theme,
     );
 
     // Build button based on variant
     Widget button;
     switch (variant) {
       case ButtonVariant.primary:
-      case ButtonVariant.secondary:
         button = ElevatedButton(
-          onPressed: isDisabled ? null : onPressed,
+          onPressed: effectiveOnPressed,
           style: ElevatedButton.styleFrom(
-            backgroundColor: bgColor,
-            foregroundColor: fgColor,
-            minimumSize: Size(minWidth ?? 0, height),
+            backgroundColor: colors.background,
+            foregroundColor: colors.foreground,
+            minimumSize: Size(0, buttonHeight),
             padding: EdgeInsets.symmetric(
               horizontal: horizontalPadding,
               vertical: 0,
@@ -210,25 +224,45 @@ class LokioButton extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(borderRadius),
             ),
-            elevation: isDisabled ? 0 : (variant == ButtonVariant.primary ? 2 : 1),
+            elevation: isDisabled ? 0 : 1,
           ),
           child: buttonContent,
         );
         break;
 
-      case ButtonVariant.outlined:
+      case ButtonVariant.secondary:
+        button = ElevatedButton(
+          onPressed: effectiveOnPressed,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: colors.background,
+            foregroundColor: colors.foreground,
+            minimumSize: Size(0, buttonHeight),
+            padding: EdgeInsets.symmetric(
+              horizontal: horizontalPadding,
+              vertical: 0,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(borderRadius),
+            ),
+            elevation: isDisabled ? 0 : 1,
+          ),
+          child: buttonContent,
+        );
+        break;
+
+      case ButtonVariant.outline:
         button = OutlinedButton(
-          onPressed: isDisabled ? null : onPressed,
+          onPressed: effectiveOnPressed,
           style: OutlinedButton.styleFrom(
-            foregroundColor: fgColor,
-            minimumSize: Size(minWidth ?? 0, height),
+            foregroundColor: colors.foreground,
+            minimumSize: Size(0, buttonHeight),
             padding: EdgeInsets.symmetric(
               horizontal: horizontalPadding,
               vertical: 0,
             ),
             side: BorderSide(
-              color: borderColor,
-              width: borderWidth ?? 1.5,
+              color: colors.border ?? lokioTheme.outlineBorder,
+              width: 0.5,
             ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(borderRadius),
@@ -240,10 +274,10 @@ class LokioButton extends StatelessWidget {
 
       case ButtonVariant.text:
         button = TextButton(
-          onPressed: isDisabled ? null : onPressed,
+          onPressed: effectiveOnPressed,
           style: TextButton.styleFrom(
-            foregroundColor: fgColor,
-            minimumSize: Size(minWidth ?? 0, height),
+            foregroundColor: colors.foreground,
+            minimumSize: Size(0, buttonHeight),
             padding: EdgeInsets.symmetric(
               horizontal: horizontalPadding,
               vertical: 0,
@@ -255,9 +289,29 @@ class LokioButton extends StatelessWidget {
           child: buttonContent,
         );
         break;
+
+      case ButtonVariant.icon:
+        button = IconButton(
+          onPressed: effectiveOnPressed,
+          iconSize: iconSize,
+          color: colors.foreground,
+          style: IconButton.styleFrom(
+            backgroundColor: colors.background == Colors.transparent 
+                ? null 
+                : colors.background,
+            foregroundColor: colors.foreground,
+            minimumSize: Size(buttonHeight, buttonHeight),
+            padding: const EdgeInsets.all(8),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(borderRadius),
+            ),
+          ),
+          icon: buttonContent,
+        );
+        break;
     }
 
-    if (isExpanded) {
+    if (isExpanded && variant != ButtonVariant.icon) {
       return SizedBox(width: double.infinity, child: button);
     }
 
@@ -265,31 +319,37 @@ class LokioButton extends StatelessWidget {
   }
 
   Widget _buildButtonContent({
-    required Color fgColor,
+    required LokioTheme lokioTheme,
+    required _ButtonColors colors,
     required double iconSize,
     required double fontSize,
-    required ThemeData theme,
   }) {
-    if (isLoading) {
-      return SizedBox(
-        height: iconSize,
-        width: iconSize,
-        child: CircularProgressIndicator(
-          strokeWidth: 2,
-          valueColor: AlwaysStoppedAnimation<Color>(fgColor),
-        ),
-      );
-    }
-
     final children = <Widget>[];
 
-    if (leadingIcon != null) {
+    // Handle loading state - spinner in leading position
+    if (isLoading) {
+      children.add(
+        SizedBox(
+          width: iconSize,
+          height: iconSize,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            valueColor: AlwaysStoppedAnimation<Color>(colors.foreground),
+          ),
+        ),
+      );
+      // Add spacing if there's text
+      if (child != null) {
+        children.add(const SizedBox(width: 8));
+      }
+    } else if (leadingIcon != null) {
+      // Only show leading icon if not loading
       children.add(
         SizedBox(
           width: iconSize,
           height: iconSize,
           child: IconTheme(
-            data: IconThemeData(size: iconSize, color: fgColor),
+            data: IconThemeData(size: iconSize, color: colors.foreground),
             child: leadingIcon!,
           ),
         ),
@@ -299,34 +359,40 @@ class LokioButton extends StatelessWidget {
       }
     }
 
+    // Add child text
     if (child != null) {
-      if (child is Text) {
-        final textChild = child as Text;
-        children.add(
-          DefaultTextStyle(
-            style: TextStyle(
-              fontSize: fontSize,
-              fontWeight: FontWeight.w600,
-              color: fgColor,
-            ),
-            child: textChild,
-          ),
-        );
+      if (variant == ButtonVariant.icon) {
+        // For icon variant, child is ignored
       } else {
-        children.add(
-          DefaultTextStyle(
-            style: TextStyle(
-              fontSize: fontSize,
-              fontWeight: FontWeight.w600,
-              color: fgColor,
+        if (child is Text) {
+          final textChild = child as Text;
+          children.add(
+            DefaultTextStyle(
+              style: TextStyle(
+                fontSize: fontSize,
+                fontWeight: FontWeight.w600,
+                color: colors.foreground,
+              ),
+              child: textChild,
             ),
-            child: child!,
-          ),
-        );
+          );
+        } else {
+          children.add(
+            DefaultTextStyle(
+              style: TextStyle(
+                fontSize: fontSize,
+                fontWeight: FontWeight.w600,
+                color: colors.foreground,
+              ),
+              child: child!,
+            ),
+          );
+        }
       }
     }
 
-    if (trailingIcon != null) {
+    // Add trailing icon (only if not loading)
+    if (!isLoading && trailingIcon != null) {
       if (child != null) {
         children.add(const SizedBox(width: 8));
       }
@@ -335,11 +401,38 @@ class LokioButton extends StatelessWidget {
           width: iconSize,
           height: iconSize,
           child: IconTheme(
-            data: IconThemeData(size: iconSize, color: fgColor),
+            data: IconThemeData(size: iconSize, color: colors.foreground),
             child: trailingIcon!,
           ),
         ),
       );
+    }
+
+    if (variant == ButtonVariant.icon) {
+      // For icon button, return just the icon (or loading spinner)
+      if (isLoading) {
+        return SizedBox(
+          width: iconSize,
+          height: iconSize,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            valueColor: AlwaysStoppedAnimation<Color>(colors.foreground),
+          ),
+        );
+      }
+      if (leadingIcon != null) {
+        return IconTheme(
+          data: IconThemeData(size: iconSize, color: colors.foreground),
+          child: leadingIcon!,
+        );
+      }
+      if (trailingIcon != null) {
+        return IconTheme(
+          data: IconThemeData(size: iconSize, color: colors.foreground),
+          child: trailingIcon!,
+        );
+      }
+      return const SizedBox.shrink();
     }
 
     if (children.isEmpty) {
@@ -353,57 +446,63 @@ class LokioButton extends StatelessWidget {
     );
   }
 
-  Color _getBackgroundColor(ThemeData theme, bool isDisabled) {
+  _ButtonColors _getColors(LokioTheme lokioTheme, bool isDisabled) {
     if (isDisabled) {
-      return theme.colorScheme.surfaceVariant;
-    }
-
-    if (backgroundColor != null) {
-      return backgroundColor!;
+      return _ButtonColors(
+        background: lokioTheme.disabledBackground,
+        foreground: lokioTheme.disabledForeground,
+        border: lokioTheme.disabledBorder,
+      );
     }
 
     switch (variant) {
       case ButtonVariant.primary:
-        return theme.colorScheme.primary;
+        return _ButtonColors(
+          background: lokioTheme.primaryBackground,
+          foreground: lokioTheme.primaryForeground,
+          border: null,
+        );
+
       case ButtonVariant.secondary:
-        return theme.colorScheme.secondary;
-      case ButtonVariant.outlined:
+        return _ButtonColors(
+          background: lokioTheme.secondaryBackground,
+          foreground: lokioTheme.secondaryForeground,
+          border: null,
+        );
+
+      case ButtonVariant.outline:
+        return _ButtonColors(
+          background: Colors.transparent,
+          foreground: lokioTheme.outlineForeground,
+          border: lokioTheme.outlineBorder,
+        );
+
       case ButtonVariant.text:
-        return Colors.transparent;
-    }
-  }
+        return _ButtonColors(
+          background: Colors.transparent,
+          foreground: lokioTheme.textForeground,
+          border: null,
+        );
 
-  Color _getForegroundColor(ThemeData theme, bool isDisabled) {
-    if (isDisabled) {
-      return theme.colorScheme.onSurfaceVariant.withOpacity(0.38);
+      case ButtonVariant.icon:
+        return _ButtonColors(
+          background: lokioTheme.iconBackground,
+          foreground: lokioTheme.iconForeground,
+          border: null,
+        );
     }
-
-    if (foregroundColor != null) {
-      return foregroundColor!;
-    }
-
-    switch (variant) {
-      case ButtonVariant.primary:
-        return theme.colorScheme.onPrimary;
-      case ButtonVariant.secondary:
-        return theme.colorScheme.onSecondary;
-      case ButtonVariant.outlined:
-        return theme.colorScheme.primary;
-      case ButtonVariant.text:
-        return theme.colorScheme.primary;
-    }
-  }
-
-  Color _getBorderColor(ThemeData theme, bool isDisabled) {
-    if (isDisabled) {
-      return theme.colorScheme.onSurfaceVariant.withOpacity(0.12);
-    }
-
-    if (borderColor != null) {
-      return borderColor!;
-    }
-
-    return theme.colorScheme.outline;
   }
 }
 
+/// Helper class for button colors
+class _ButtonColors {
+  final Color background;
+  final Color foreground;
+  final Color? border;
+
+  const _ButtonColors({
+    required this.background,
+    required this.foreground,
+    this.border,
+  });
+}
