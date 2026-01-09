@@ -1,3 +1,7 @@
+## 0.1.1
+
+* Updated Flutter constraint to remove upper bound (following Flutter best practices)
+
 ## 0.1.0
 
 * Initial release of Lokio Design System

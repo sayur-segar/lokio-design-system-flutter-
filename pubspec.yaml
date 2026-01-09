@@ -1,12 +1,12 @@
 name: lokio_design_system
 description: A comprehensive Flutter design system package with reusable UI components for Lokio applications.
-version: 0.1.0
+version: 0.1.1
 homepage: https://github.com/lokio/flutter-design-system-lokio
 repository: https://github.com/lokio/flutter-design-system-lokio
 
 environment:
   sdk: '>=3.1.0 <4.0.0'
-  flutter: '>=3.16.0 <4.0.0'
+  flutter: '>=3.16.0'
 
 dependencies:
   flutter:
